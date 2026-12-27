@@ -375,14 +375,40 @@ const PHOTO_SAMPLE_PRESETS = [
   }
 ];
 
+function getLocalDateStr(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatShortDate(dateStr) {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3) return dateStr;
+  const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function inferHabitStartDate(habit) {
+  if (habit && typeof habit.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(habit.startDate)) {
+    return habit.startDate;
+  }
+  const history = (habit && habit.history) || {};
+  const trueDates = Object.keys(history)
+    .filter((k) => Boolean(history[k]) && /^\d{4}-\d{2}-\d{2}$/.test(k))
+    .sort();
+  return trueDates.length > 0 ? trueDates[0] : getLocalDateStr();
+}
+
 function getInitialDemoState() {
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalDateStr();
   
   // Calculate previous dates for rich streak history
   const getPastDate = (daysAgo) => {
     const d = new Date();
     d.setDate(d.getDate() - daysAgo);
-    return d.toISOString().split('T')[0];
+    return getLocalDateStr(d);
   };
 
   return {
@@ -395,8 +421,7 @@ function getInitialDemoState() {
       joinedDate: '2025-09-01'
     },
     settings: {
-      theme: 'sage', // 'sage' | 'obsidian' | 'light' | 'ocean'
-      soundEnabled: true,
+      theme: 'dark', // 'dark' | 'light'
       dailyCalorieGoal: 2150,
       dailyProteinGoal: 135,
       dailyCarbsGoal: 220,
@@ -418,6 +443,7 @@ function getInitialDemoState() {
         icon: 'wind',
         targetTime: '07:30 AM',
         frequency: 'Everyday',
+        startDate: getPastDate(29),
         currentStreak: 14,
         bestStreak: 28,
         history: {
@@ -444,6 +470,7 @@ function getInitialDemoState() {
         icon: 'code',
         targetTime: '09:00 AM',
         frequency: 'Weekdays',
+        startDate: getPastDate(29),
         currentStreak: 9,
         bestStreak: 18,
         history: {
@@ -463,6 +490,7 @@ function getInitialDemoState() {
         icon: 'droplets',
         targetTime: 'All Day',
         frequency: 'Everyday',
+        startDate: getPastDate(29),
         currentStreak: 6,
         bestStreak: 21,
         history: {
@@ -482,6 +510,7 @@ function getInitialDemoState() {
         icon: 'book-open',
         targetTime: '09:30 PM',
         frequency: 'Everyday',
+        startDate: getPastDate(29),
         currentStreak: 12,
         bestStreak: 15,
         history: {
@@ -500,6 +529,7 @@ function getInitialDemoState() {
         icon: 'dumbbell',
         targetTime: '05:30 PM',
         frequency: '4x / week',
+        startDate: getPastDate(29),
         currentStreak: 3,
         bestStreak: 11,
         history: {
@@ -516,6 +546,7 @@ function getInitialDemoState() {
         icon: 'moon',
         targetTime: '10:30 PM',
         frequency: 'Everyday',
+        startDate: getPastDate(29),
         currentStreak: 5,
         bestStreak: 14,
         history: {
@@ -595,121 +626,6 @@ function getInitialDemoState() {
     }
   };
 }
-
-
-  // --- 2. Acoustic Synthesizer ---
-  /**
- * Zenith Life & Wellness OS - Web Audio Sound Synthesizer
- * Provides crisp, gentle acoustic feedback using the native Web Audio API
- */
-
-class SoundSynthesizer {
-  constructor() {
-    this.ctx = null;
-    this.enabled = true;
-  }
-
-  init() {
-    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume();
-    }
-  }
-
-  setEnabled(val) {
-    this.enabled = Boolean(val);
-  }
-
-  playChime() {
-    if (!this.enabled) return;
-    try {
-      this.init();
-      if (!this.ctx) return;
-
-      const now = this.ctx.currentTime;
-      // Dual resonant chord: E5 (659Hz) and B5 (987Hz) with gentle fade
-      [659.25, 987.77].forEach((freq, idx) => {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-
-        gain.gain.setValueAtTime(0, now);
-        gain.gain.linearRampToValueAtTime(0.12, now + idx * 0.08 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.65);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(now + idx * 0.08);
-        osc.stop(now + idx * 0.08 + 0.7);
-      });
-    } catch (e) {
-      console.warn('Audio feedback failed gracefully:', e);
-    }
-  }
-
-  playPop() {
-    if (!this.enabled) return;
-    try {
-      this.init();
-      if (!this.ctx) return;
-
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(420, now);
-      osc.frequency.exponentialRampToValueAtTime(840, now + 0.08);
-
-      gain.gain.setValueAtTime(0.1, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 0.12);
-    } catch (e) {
-      // Ignore
-    }
-  }
-
-  playWaterSip() {
-    if (!this.enabled) return;
-    try {
-      this.init();
-      if (!this.ctx) return;
-
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(580, now);
-      osc.frequency.linearRampToValueAtTime(780, now + 0.06);
-      osc.frequency.linearRampToValueAtTime(440, now + 0.14);
-
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + 0.2);
-    } catch (e) {
-      // Ignore
-    }
-  }
-}
-
-const sound = new SoundSynthesizer();
 
 
   // --- 3. Philosophical Reflections Engine ---
@@ -873,12 +789,23 @@ class StorageManager {
     delete this.state.scratchpad;
     delete this.state.brainDump;
     delete this.state.focusTimer;
-    if (this.state.settings && this.state.settings.dashboardWidgets) {
-      delete this.state.settings.dashboardWidgets.academics;
-      delete this.state.settings.dashboardWidgets.dues;
-      delete this.state.settings.dashboardWidgets.scratchpad;
-      delete this.state.settings.dashboardWidgets.brainDump;
-      delete this.state.settings.dashboardWidgets.focusTimer;
+    if (this.state.settings) {
+      delete this.state.settings.soundEnabled;
+      if (this.state.settings.theme !== 'light') {
+        this.state.settings.theme = 'dark';
+      }
+      if (this.state.settings.dashboardWidgets) {
+        delete this.state.settings.dashboardWidgets.academics;
+        delete this.state.settings.dashboardWidgets.dues;
+        delete this.state.settings.dashboardWidgets.scratchpad;
+        delete this.state.settings.dashboardWidgets.brainDump;
+        delete this.state.settings.dashboardWidgets.focusTimer;
+      }
+    }
+    if (Array.isArray(this.state.habits)) {
+      this.state.habits.forEach((h) => {
+        h.startDate = inferHabitStartDate(h);
+      });
     }
     try {
       localStorage.removeItem('zenith_braindump_content');
@@ -969,7 +896,7 @@ class StorageManager {
       passwordHash: password,
       role: 'Lifelong Learner',
       avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-      joinedDate: new Date().toISOString().split('T')[0],
+      joinedDate: getLocalDateStr(),
       isPro: false
     };
 
@@ -1033,7 +960,7 @@ class StorageManager {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `zenith_backup_${this.currentUser ? this.currentUser.name.replace(/\s+/g, '_') : 'user'}_${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `zenith_backup_${this.currentUser ? this.currentUser.name.replace(/\s+/g, '_') : 'user'}_${getLocalDateStr()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -1070,7 +997,7 @@ class HabitTracker {
   constructor(app) {
     this.app = app;
     this.selectedCategory = 'All';
-    this.currentDate = new Date().toISOString().split('T')[0];
+    this.currentDate = getLocalDateStr();
   }
 
   getHabits() {
@@ -1092,9 +1019,21 @@ class HabitTracker {
     return Array.from(cats);
   }
 
+  isHabitActiveOn(habit, dateStr) {
+    const start = inferHabitStartDate(habit);
+    return start <= dateStr;
+  }
+
   toggleCheckIn(habitId, date = this.currentDate) {
     const habit = this.getHabits().find(h => h.id === habitId);
     if (!habit) return false;
+
+    const startDate = inferHabitStartDate(habit);
+    habit.startDate = startDate;
+    // Block check-ins before startDate or in the future
+    if (date < startDate || date > this.currentDate) {
+      return false;
+    }
 
     if (!habit.history) habit.history = {};
     const wasChecked = Boolean(habit.history[date]);
@@ -1107,14 +1046,10 @@ class HabitTracker {
     storage.saveState();
 
     if (newState) {
-      sound.playChime();
       this.triggerConfetti();
       // Rotate motivational thought on completion
       const newThought = quotesEngine.onHabitCheckIn();
       this.app.renderMotivationalBanner(newThought, true);
-      this.app.showToast(`Completed: ${habit.name}! ${habit.currentStreak} day streak`, 'success');
-    } else {
-      sound.playPop();
     }
 
     this.render();
@@ -1124,24 +1059,35 @@ class HabitTracker {
   }
 
   recalculateStreaks(habit) {
-    const today = new Date();
+    const startDate = inferHabitStartDate(habit);
+    habit.startDate = startDate;
+    const history = habit.history || {};
+    const todayStr = this.currentDate;
+
+    // Scheduled / future habit: streak is always 0
+    if (startDate > todayStr) {
+      habit.currentStreak = 0;
+      return;
+    }
+
     let currentStreak = 0;
-    let checkDate = new Date(today);
+    const checkDate = new Date();
 
     // If today is checked, start streak count.
     // If today is not checked yet, check if yesterday was checked (streak is still alive today).
-    const todayStr = checkDate.toISOString().split('T')[0];
-    if (habit.history[todayStr]) {
+    const checkTodayStr = getLocalDateStr(checkDate);
+    if (checkTodayStr >= startDate && history[checkTodayStr]) {
       currentStreak++;
       checkDate.setDate(checkDate.getDate() - 1);
     } else {
       checkDate.setDate(checkDate.getDate() - 1);
     }
 
-    // Traverse backward continuously
+    // Traverse backward continuously, stopping strictly at habit.startDate
     while (true) {
-      const dStr = checkDate.toISOString().split('T')[0];
-      if (habit.history[dStr]) {
+      const dStr = getLocalDateStr(checkDate);
+      if (dStr < startDate) break;
+      if (history[dStr]) {
         currentStreak++;
         checkDate.setDate(checkDate.getDate() - 1);
       } else {
@@ -1156,19 +1102,21 @@ class HabitTracker {
   }
 
   createHabit(habitData) {
+    const startDate = habitData.startDate || this.currentDate;
     const newHabit = {
       id: 'hab_' + Date.now(),
       name: habitData.name.trim(),
       category: habitData.category || 'Productivity',
-      icon: habitData.icon || '⭐',
+      icon: habitData.icon || 'check-square',
       targetTime: habitData.targetTime || 'Anytime',
       frequency: habitData.frequency || 'Everyday',
+      startDate,
       currentStreak: 0,
       bestStreak: 0,
       history: {}
     };
 
-    if (habitData.checkedToday) {
+    if (habitData.checkedToday && startDate <= this.currentDate) {
       newHabit.history[this.currentDate] = true;
       newHabit.currentStreak = 1;
       newHabit.bestStreak = 1;
@@ -1178,7 +1126,7 @@ class HabitTracker {
     storage.saveState();
     this.render();
     this.app.renderOverview();
-    this.app.showToast(`Habit "${newHabit.name}" created!`, 'success');
+    if (window.lucide) window.lucide.createIcons();
     return newHabit;
   }
 
@@ -1187,30 +1135,33 @@ class HabitTracker {
     const index = habits.findIndex(h => h.id === habitId);
     if (index === -1) return false;
 
+    const existing = habits[index];
+    const startDate = updatedData.startDate || inferHabitStartDate(existing);
     habits[index] = {
-      ...habits[index],
+      ...existing,
       name: updatedData.name.trim(),
-      category: updatedData.category || habits[index].category,
-      icon: updatedData.icon || habits[index].icon,
-      targetTime: updatedData.targetTime || habits[index].targetTime,
-      frequency: updatedData.frequency || habits[index].frequency
+      category: updatedData.category || existing.category,
+      icon: updatedData.icon || existing.icon,
+      targetTime: updatedData.targetTime || existing.targetTime,
+      frequency: updatedData.frequency || existing.frequency,
+      startDate
     };
 
+    this.recalculateStreaks(habits[index]);
     storage.saveState();
     this.render();
     this.app.renderOverview();
-    this.app.showToast('Habit updated successfully.', 'success');
+    if (window.lucide) window.lucide.createIcons();
     return true;
   }
 
   deleteHabit(habitId) {
     const habits = this.getHabits();
-    const habit = habits.find(h => h.id === habitId);
     storage.state.habits = habits.filter(h => h.id !== habitId);
     storage.saveState();
     this.render();
     this.app.renderOverview();
-    this.app.showToast(`Removed habit: ${habit ? habit.name : ''}`, 'info');
+    if (window.lucide) window.lucide.createIcons();
   }
 
   getPastDates(daysCount = 7) {
@@ -1219,7 +1170,7 @@ class HabitTracker {
       const d = new Date();
       d.setDate(d.getDate() - i);
       list.push({
-        dateStr: d.toISOString().split('T')[0],
+        dateStr: getLocalDateStr(d),
         dayName: d.toLocaleDateString('en-US', { weekday: 'short' }),
         dayNumber: d.getDate(),
         isToday: i === 0
@@ -1230,27 +1181,33 @@ class HabitTracker {
 
   calculateStats() {
     const habits = this.getHabits();
-    if (habits.length === 0) {
-      return { total: 0, completedToday: 0, percentage: 0, totalStreaks: 0, bestStreak: 0 };
+    const todayStr = this.currentDate;
+    const activeHabits = habits.filter(h => this.isHabitActiveOn(h, todayStr));
+
+    if (activeHabits.length === 0) {
+      return { total: 0, scheduledCount: habits.length, completedToday: 0, percentage: 0, totalStreaks: 0, bestStreak: 0 };
     }
 
-    const todayStr = this.currentDate;
     let completedToday = 0;
     let totalStreaks = 0;
     let bestStreak = 0;
 
-    habits.forEach(h => {
-      if (h.history && h.history[todayStr]) completedToday++;
-      totalStreaks += h.currentStreak || 0;
-      if ((h.bestStreak || 0) > bestStreak) bestStreak = h.bestStreak;
+    activeHabits.forEach(h => {
+      this.recalculateStreaks(h);
+      if (h.history && h.history[todayStr]) {
+        completedToday++;
+      }
+      totalStreaks += (h.currentStreak || 0);
+      if ((h.bestStreak || 0) > bestStreak) {
+        bestStreak = h.bestStreak;
+      }
     });
 
-    const percentage = Math.round((completedToday / habits.length) * 100);
-
     return {
-      total: habits.length,
+      total: activeHabits.length,
+      scheduledCount: habits.length - activeHabits.length,
       completedToday,
-      percentage,
+      percentage: Math.round((completedToday / activeHabits.length) * 100),
       totalStreaks,
       bestStreak
     };
@@ -1260,22 +1217,19 @@ class HabitTracker {
     const container = document.getElementById('confetti-canvas-container');
     if (!container) return;
 
-    // Fast particle burst
-    for (let i = 0; i < 28; i++) {
-      const particle = document.createElement('div');
-      particle.className = 'confetti-particle';
-      const colors = ['#34d399', '#38bdf8', '#fbbf24', '#f43f5e', '#a78bfa', '#10b981'];
-      particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-      particle.style.left = `${50 + (Math.random() - 0.5) * 60}%`;
-      particle.style.top = `${40 + (Math.random() - 0.5) * 30}%`;
-      particle.style.setProperty('--dx', `${(Math.random() - 0.5) * 260}px`);
-      particle.style.setProperty('--dy', `${(Math.random() - 0.5) * 260 - 80}px`);
-      particle.style.setProperty('--dr', `${(Math.random() - 0.5) * 720}deg`);
-      container.appendChild(particle);
+    const colors = ['#10b981', '#3b82f6', '#f59e0b', '#e4e4e7', '#6ee7b7'];
+    for (let i = 0; i < 24; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'confetti-particle';
+      dot.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      dot.style.left = `${50 + (Math.random() * 20 - 10)}%`;
+      dot.style.top = `${45 + (Math.random() * 10 - 5)}%`;
+      dot.style.setProperty('--dx', `${(Math.random() - 0.5) * 400}px`);
+      dot.style.setProperty('--dy', `${(Math.random() - 0.8) * 350}px`);
+      dot.style.setProperty('--dr', `${Math.random() * 720 - 360}deg`);
+      container.appendChild(dot);
 
-      setTimeout(() => {
-        particle.remove();
-      }, 1000);
+      setTimeout(() => dot.remove(), 900);
     }
   }
 
@@ -1376,11 +1330,18 @@ class HabitTracker {
       `;
     } else {
       habits.forEach(habit => {
-        const isTodayDone = Boolean(habit.history && habit.history[this.currentDate]);
+        const startDate = inferHabitStartDate(habit);
+        habit.startDate = startDate;
+        const isScheduled = startDate > this.currentDate;
+        const isTodayDone = !isScheduled && Boolean(habit.history && habit.history[this.currentDate]);
+        const startsLabel = formatShortDate(startDate);
         html += `
-          <div class="habit-row ${isTodayDone ? 'row-completed' : ''}" data-id="${habit.id}">
+          <div class="habit-row ${isTodayDone ? 'row-completed' : ''} ${isScheduled ? 'row-scheduled' : ''}" data-id="${habit.id}">
             <div class="col-habit-info">
-              <button class="habit-quick-check-btn ${isTodayDone ? 'checked' : ''}" data-id="${habit.id}" aria-label="Toggle ${habit.name}">
+              <button class="habit-quick-check-btn ${isTodayDone ? 'checked' : ''} ${isScheduled ? 'is-disabled' : ''}"
+                      data-id="${habit.id}"
+                      ${isScheduled ? 'disabled aria-disabled="true"' : ''}
+                      aria-label="${isScheduled ? `Starts ${startsLabel}` : `Toggle ${habit.name}`}">
                 <span class="habit-icon"><i data-lucide="${habit.icon || 'check-square'}"></i></span>
                 <span class="check-indicator">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -1390,6 +1351,7 @@ class HabitTracker {
                 <span class="habit-name">${habit.name}</span>
                 <div class="habit-meta">
                   <span class="habit-badge">${habit.category}</span>
+                  ${isScheduled ? `<span class="habit-badge badge-scheduled">Starts ${startsLabel}</span>` : ''}
                   <span class="habit-time"><i data-lucide="clock" style="width:12px;height:12px;display:inline;"></i> ${habit.targetTime}</span>
                   <span class="habit-freq">${habit.frequency}</span>
                 </div>
@@ -1399,11 +1361,13 @@ class HabitTracker {
             <!-- 7-Day Check-in Dots -->
             <div class="col-habit-days">
               ${past7Days.map(d => {
-                const checked = Boolean(habit.history && habit.history[d.dateStr]);
+                const isBeforeStart = d.dateStr < startDate;
+                const checked = !isBeforeStart && Boolean(habit.history && habit.history[d.dateStr]);
                 return `
-                  <button class="day-dot-btn ${checked ? 'dot-active' : ''} ${d.isToday ? 'dot-today' : ''}"
+                  <button class="day-dot-btn ${checked ? 'dot-active' : ''} ${d.isToday ? 'dot-today' : ''} ${isBeforeStart ? 'dot-locked' : ''}"
                           data-id="${habit.id}" data-date="${d.dateStr}"
-                          title="${habit.name} on ${d.dateStr}: ${checked ? 'Completed' : 'Missed'}">
+                          ${isBeforeStart ? 'disabled aria-disabled="true"' : ''}
+                          title="${isBeforeStart ? `Not active yet (starts ${startsLabel})` : `${habit.name} on ${d.dateStr}: ${checked ? 'Completed' : 'Missed'}`}">
                     ${checked ? '✓' : ''}
                   </button>
                 `;
@@ -1411,11 +1375,18 @@ class HabitTracker {
             </div>
 
             <div class="col-habit-streak">
-              <div class="streak-badge ${habit.currentStreak > 0 ? 'streak-active' : 'streak-dormant'}">
-                <span class="flame-icon"><i data-lucide="flame" style="width:14px;height:14px;"></i></span>
-                <span class="streak-num">${habit.currentStreak || 0}</span>
-              </div>
-              <span class="streak-best" title="Best streak">Best: ${habit.bestStreak || 0}d</span>
+              ${isScheduled ? `
+                <div class="streak-badge streak-scheduled">
+                  <span class="streak-num">Scheduled</span>
+                </div>
+                <span class="streak-best" title="Starts ${startDate}">Starts ${startsLabel}</span>
+              ` : `
+                <div class="streak-badge ${habit.currentStreak > 0 ? 'streak-active' : 'streak-dormant'}">
+                  <span class="flame-icon"><i data-lucide="flame" style="width:14px;height:14px;"></i></span>
+                  <span class="streak-num">${habit.currentStreak || 0}</span>
+                </div>
+                <span class="streak-best" title="Best streak">Best: ${habit.bestStreak || 0}d</span>
+              `}
             </div>
 
             <div class="col-habit-actions">
@@ -1460,22 +1431,24 @@ class HabitTracker {
 
     container.innerHTML = html;
     this.attachEventListeners();
+    if (window.lucide) window.lucide.createIcons();
   }
 
   renderHeatmapBoxes(habits) {
     let boxes = '';
-    const totalHabits = Math.max(1, habits.length);
     for (let i = 29; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const dStr = d.toISOString().split('T')[0];
-      
+      const dStr = getLocalDateStr(d);
+
+      const activeForDay = habits.filter(h => this.isHabitActiveOn(h, dStr));
+      const totalForDay = activeForDay.length;
       let doneCount = 0;
-      habits.forEach(h => {
+      activeForDay.forEach(h => {
         if (h.history && h.history[dStr]) doneCount++;
       });
 
-      const ratio = doneCount / totalHabits;
+      const ratio = totalForDay > 0 ? (doneCount / totalForDay) : 0;
       let level = 0;
       if (doneCount > 0 && ratio <= 0.25) level = 1;
       else if (ratio > 0.25 && ratio <= 0.5) level = 2;
@@ -1483,7 +1456,7 @@ class HabitTracker {
       else if (ratio > 0.8) level = 4;
 
       boxes += `
-        <div class="heatmap-cell level-${level}" title="${dStr}: ${doneCount}/${totalHabits} habits (${Math.round(ratio * 100)}%)"></div>
+        <div class="heatmap-cell level-${level}" title="${dStr}: ${doneCount}/${totalForDay} habits (${Math.round(ratio * 100)}%)"></div>
       `;
     }
     return boxes;
@@ -1632,10 +1605,8 @@ class NutritionTracker {
 
     storage.state.nutrition.logs.push(newLog);
     storage.saveState();
-    sound.playPop();
     this.render();
     this.app.renderOverview();
-    this.app.showToast(`Logged "${newLog.name}" (${newLog.calories} kcal)`, 'success');
     return newLog;
   }
 
@@ -1646,7 +1617,6 @@ class NutritionTracker {
     storage.saveState();
     this.render();
     this.app.renderOverview();
-    this.app.showToast(`Removed ${item ? item.name : 'item'}`, 'info');
   }
 
   updateWater(deltaMl) {
@@ -1658,7 +1628,6 @@ class NutritionTracker {
     }
     storage.state.nutrition.waterMl = current;
     storage.saveState();
-    sound.playWaterSip();
     this.renderWaterSection();
     this.app.renderOverview();
   }
@@ -1985,8 +1954,7 @@ class ZenithApp {
   }
 
   init() {
-    this.applyTheme(storage.state.settings.theme || 'sage');
-    sound.setEnabled(storage.state.settings.soundEnabled ?? true);
+    this.applyTheme(storage.state.settings.theme === 'light' ? 'light' : 'dark');
 
     this.bindNavigation();
     this.bindTopBarEvents();
@@ -2075,13 +2043,11 @@ class ZenithApp {
   }
 
   bindTopBarEvents() {
-    // Theme toggle button in header
+    // Theme toggle button (Dark <-> Light only)
     document.getElementById('btn-toggle-theme')?.addEventListener('click', () => {
-      const current = storage.state.settings.theme || 'sage';
-      const order = ['sage', 'obsidian', 'light', 'ocean'];
-      const next = order[(order.indexOf(current) + 1) % order.length];
+      const current = storage.state.settings.theme === 'light' ? 'light' : 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
       this.applyTheme(next);
-      this.showToast(`Theme changed to ${this.getThemeDisplayName(next)}`, 'info');
     });
 
     // Profile button opens auth or profile modal
@@ -2093,24 +2059,24 @@ class ZenithApp {
     document.getElementById('btn-spark-quote')?.addEventListener('click', () => {
       const nextThought = quotesEngine.nextThought();
       this.renderMotivationalBanner(nextThought, true);
-      sound.playPop();
     });
   }
 
-  getThemeDisplayName(t) {
-    switch (t) {
-      case 'sage': return 'Nordic Sage (Dark)';
-      case 'obsidian': return 'Obsidian Ember (Dark)';
-      case 'light': return 'Ethereal Clean (Light)';
-      case 'ocean': return 'Oceanic Calm (Dark)';
-      default: return t;
-    }
-  }
-
   applyTheme(theme) {
-    storage.state.settings.theme = theme;
-    document.documentElement.setAttribute('data-theme', theme);
+    const resolved = theme === 'light' ? 'light' : 'dark';
+    storage.state.settings.theme = resolved;
+    document.documentElement.setAttribute('data-theme', resolved);
     storage.saveState();
+
+    const btn = document.getElementById('btn-toggle-theme');
+    if (btn) {
+      const iconName = resolved === 'dark' ? 'sun' : 'moon';
+      const label = resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      btn.innerHTML = `<i data-lucide="${iconName}"></i>`;
+      if (window.lucide) window.lucide.createIcons();
+    }
   }
 
   // --- Motivational Banner ---
@@ -2242,16 +2208,18 @@ class ZenithApp {
 
               <div class="dash-habits-strip">
                 ${habits.slice(0, 5).map(h => {
-                  const done = Boolean(h.history && h.history[this.habits.currentDate]);
+                  const startDate = inferHabitStartDate(h);
+                  const isScheduled = startDate > this.habits.currentDate;
+                  const done = !isScheduled && Boolean(h.history && h.history[this.habits.currentDate]);
                   return `
-                    <div class="dash-habit-item ${done ? 'item-checked' : ''}" data-id="${h.id}">
-                      <button class="habit-quick-check-btn ${done ? 'checked' : ''}" data-id="${h.id}">
+                    <div class="dash-habit-item ${done ? 'item-checked' : ''} ${isScheduled ? 'item-scheduled' : ''}" data-id="${h.id}">
+                      <button class="habit-quick-check-btn ${done ? 'checked' : ''} ${isScheduled ? 'is-disabled' : ''}" data-id="${h.id}" ${isScheduled ? 'disabled aria-disabled="true"' : ''}>
                         <span class="habit-icon"><i data-lucide="${h.icon || 'check-square'}"></i></span>
                         <span class="check-indicator"><i data-lucide="check"></i></span>
                       </button>
                       <div class="item-text">
                         <span class="item-title">${h.name}</span>
-                        <span class="item-meta">${h.currentStreak || 0}d streak • ${h.category}</span>
+                        <span class="item-meta">${isScheduled ? `Starts ${formatShortDate(startDate)}` : `${h.currentStreak || 0}d streak`} • ${h.category}</span>
                       </div>
                     </div>
                   `;
@@ -2355,47 +2323,12 @@ class ZenithApp {
     if (!container) return;
 
     const s = storage.state.settings;
-    const currentTheme = s.theme || 'sage';
     const widgets = s.dashboardWidgets || {
       habits: true, nutrition: true, water: true
     };
 
     container.innerHTML = `
       <div class="settings-grid">
-        <!-- Appearance & Theme Preferences -->
-        <div class="settings-card glass-panel">
-          <div class="settings-card-header">
-            <h3>Visual Appearance & Palette</h3>
-            <p class="settings-sub">Choose a calming, high-contrast aesthetic that fits your flow.</p>
-          </div>
-
-          <div class="theme-options-grid">
-            <button class="theme-select-card ${currentTheme === 'sage' ? 'active' : ''}" data-theme="sage">
-              <div class="theme-preview sage-preview"></div>
-              <span class="theme-name">Nordic Sage</span>
-              <span class="theme-desc">Calming slate & eucalyptus (Dark)</span>
-            </button>
-
-            <button class="theme-select-card ${currentTheme === 'obsidian' ? 'active' : ''}" data-theme="obsidian">
-              <div class="theme-preview obsidian-preview"></div>
-              <span class="theme-name">Obsidian Ember</span>
-              <span class="theme-desc">Deep obsidian & amber bronze (Dark)</span>
-            </button>
-
-            <button class="theme-select-card ${currentTheme === 'light' ? 'active' : ''}" data-theme="light">
-              <div class="theme-preview light-preview"></div>
-              <span class="theme-name">Ethereal Porcelain</span>
-              <span class="theme-desc">Crisp, serene contrast (Light)</span>
-            </button>
-
-            <button class="theme-select-card ${currentTheme === 'ocean' ? 'active' : ''}" data-theme="ocean">
-              <div class="theme-preview ocean-preview"></div>
-              <span class="theme-name">Oceanic Calm</span>
-              <span class="theme-desc">Deep navy & seafoam cyan (Dark)</span>
-            </button>
-          </div>
-        </div>
-
         <!-- Nutrition Targets Settings -->
         <div class="settings-card glass-panel">
           <div class="settings-card-header">
@@ -2445,7 +2378,7 @@ class ZenithApp {
           </form>
         </div>
 
-        <!-- Modular Dashboard & Audio Toggles -->
+        <!-- Modular Dashboard Toggles -->
         <div class="settings-card glass-panel">
           <div class="settings-card-header">
             <h3>Modular Widgets</h3>
@@ -2456,7 +2389,7 @@ class ZenithApp {
             <label class="toggle-row">
               <div class="toggle-text">
                 <span class="toggle-title">Habits Widget</span>
-                <span class="toggle-sub">Show atomic routines check-in on overview</span>
+                <span class="toggle-sub">Show daily habits check-in on overview</span>
               </div>
               <input type="checkbox" id="toggle-widget-habits" class="switch-input" ${widgets.habits ? 'checked' : ''} />
             </label>
@@ -2467,14 +2400,6 @@ class ZenithApp {
                 <span class="toggle-sub">Show calories and macro distribution rings</span>
               </div>
               <input type="checkbox" id="toggle-widget-nutrition" class="switch-input" ${widgets.nutrition ? 'checked' : ''} />
-            </label>
-
-            <label class="toggle-row">
-              <div class="toggle-text">
-                <span class="toggle-title">Audio Feedback & Chimes</span>
-                <span class="toggle-sub">Play gentle resonant chord on completing habits</span>
-              </div>
-              <input type="checkbox" id="toggle-sound" class="switch-input" ${s.soundEnabled ? 'checked' : ''} />
             </label>
           </div>
         </div>
@@ -2499,6 +2424,7 @@ class ZenithApp {
               <div>
                 <h5>Restore from Backup</h5>
                 <p>Upload a previously exported JSON backup file.</p>
+                <div id="settings-import-feedback" class="inline-feedback" role="alert" aria-live="polite"></div>
               </div>
               <label class="btn btn-secondary btn-sm file-upload-label">
                 Import JSON
@@ -2518,16 +2444,6 @@ class ZenithApp {
       </div>
     `;
 
-    // Attach Settings Events
-    container.querySelectorAll('.theme-select-card').forEach(card => {
-      card.addEventListener('click', (e) => {
-        const theme = e.currentTarget.dataset.theme;
-        this.applyTheme(theme);
-        this.renderSettings();
-        this.showToast(`Active theme: ${this.getThemeDisplayName(theme)}`, 'success');
-      });
-    });
-
     // Nutrition Form
     container.querySelector('#settings-nutrition-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2539,7 +2455,7 @@ class ZenithApp {
       storage.state.settings.dailySodiumMax = Number(document.getElementById('setting-sodium').value);
       storage.state.settings.dailyWaterGoal = Number(document.getElementById('setting-water').value);
       storage.saveState();
-      this.showToast('Nutrition goals updated successfully.', 'success');
+      this.renderSettings();
     });
 
     // Widget toggles
@@ -2552,30 +2468,24 @@ class ZenithApp {
     bindToggle('#toggle-widget-habits', 'habits');
     bindToggle('#toggle-widget-nutrition', 'nutrition');
 
-    container.querySelector('#toggle-sound')?.addEventListener('change', (e) => {
-      storage.state.settings.soundEnabled = e.target.checked;
-      sound.setEnabled(e.target.checked);
-      storage.saveState();
-      if (e.target.checked) sound.playChime();
-    });
-
     // Export/Import/Reset
     container.querySelector('#btn-export-json')?.addEventListener('click', () => {
       storage.exportDataJson();
-      this.showToast('Data exported successfully.', 'success');
     });
 
     container.querySelector('#file-import-json')?.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      const feedback = container.querySelector('#settings-import-feedback');
       const reader = new FileReader();
       reader.onload = (event) => {
         const res = storage.importDataJson(event.target.result);
         if (res.success) {
-          this.showToast('Data successfully imported!', 'success');
           this.renderSettings();
-        } else {
-          this.showToast(`Import failed: ${res.message}`, 'error');
+          this.renderOverview();
+        } else if (feedback) {
+          feedback.textContent = `Import failed: ${res.message}`;
+          feedback.className = 'inline-feedback is-error';
         }
       };
       reader.readAsText(file);
@@ -2586,7 +2496,6 @@ class ZenithApp {
         storage.resetCurrentUserData();
         this.renderSettings();
         this.renderOverview();
-        this.showToast('Reset to rich demo data.', 'success');
       }
     });
   }
@@ -2633,11 +2542,21 @@ class ZenithApp {
       document.getElementById('habit-input-icon').value = existingHabit.icon;
       document.getElementById('habit-input-time').value = existingHabit.targetTime;
       document.getElementById('habit-input-freq').value = existingHabit.frequency;
+      const startInput = document.getElementById('habit-input-start-date');
+      if (startInput) startInput.value = inferHabitStartDate(existingHabit);
       document.getElementById('habit-check-today-wrap').style.display = 'none';
     } else {
-      titleEl.textContent = 'Forge a New Habit';
+      titleEl.textContent = 'Create Habit';
       delete form.dataset.editId;
-      document.getElementById('habit-check-today-wrap').style.display = 'block';
+      const startInput = document.getElementById('habit-input-start-date');
+      if (startInput) startInput.value = getLocalDateStr();
+      const checkWrap = document.getElementById('habit-check-today-wrap');
+      const checkBox = document.getElementById('habit-check-today');
+      if (checkWrap) checkWrap.style.display = 'block';
+      if (checkBox) {
+        checkBox.disabled = false;
+        checkBox.checked = false;
+      }
     }
 
     dialog.showModal();
@@ -2648,6 +2567,20 @@ class ZenithApp {
     const form = dialog?.querySelector('#habit-form');
     if (!form) return;
 
+    const startInput = document.getElementById('habit-input-start-date');
+    const syncCheckTodayVisibility = () => {
+      if (form.dataset.editId) return;
+      const checkWrap = document.getElementById('habit-check-today-wrap');
+      const checkBox = document.getElementById('habit-check-today');
+      const isFuture = Boolean(startInput && startInput.value > getLocalDateStr());
+      if (checkWrap) checkWrap.style.display = isFuture ? 'none' : 'block';
+      if (checkBox) {
+        checkBox.disabled = isFuture;
+        if (isFuture) checkBox.checked = false;
+      }
+    };
+    startInput?.addEventListener('change', syncCheckTodayVisibility);
+
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const habitData = {
@@ -2656,6 +2589,7 @@ class ZenithApp {
         icon: document.getElementById('habit-input-icon').value,
         targetTime: document.getElementById('habit-input-time').value,
         frequency: document.getElementById('habit-input-freq').value,
+        startDate: document.getElementById('habit-input-start-date')?.value || getLocalDateStr(),
         checkedToday: document.getElementById('habit-check-today')?.checked
       };
 
@@ -2966,7 +2900,6 @@ class ZenithApp {
           storage.notifyListeners();
           this.updateUserHeader();
           this.switchView(this.currentView);
-          this.showToast(`Switched account to ${storage.currentUser.name}`, 'success');
           dialog.close();
         });
       });
@@ -2979,25 +2912,35 @@ class ZenithApp {
     const dialog = document.getElementById('auth-dialog');
     if (!dialog) return;
 
+    const setInlineFeedback = (id, message, type = 'error') => {
+      const el = dialog.querySelector(id);
+      if (!el) return;
+      el.textContent = message || '';
+      el.className = message ? `inline-feedback is-${type}` : 'inline-feedback';
+    };
+
+    const forgotForm = dialog.querySelector('#auth-forgot-form');
+
     // Login Form
     dialog.querySelector('#auth-login-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      setInlineFeedback('#auth-login-feedback', '');
       const email = document.getElementById('auth-login-email').value;
       const pass = document.getElementById('auth-login-password').value;
       const res = storage.login(email, pass);
       if (res.success) {
         this.updateUserHeader();
         this.switchView(this.currentView);
-        this.showToast(`Welcome back, ${res.user.name}!`, 'success');
         dialog.close();
       } else {
-        this.showToast(res.message, 'error');
+        setInlineFeedback('#auth-login-feedback', res.message, 'error');
       }
     });
 
     // Sign Up Form
     dialog.querySelector('#auth-signup-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      setInlineFeedback('#auth-signup-feedback', '');
       const name = document.getElementById('auth-signup-name').value;
       const email = document.getElementById('auth-signup-email').value;
       const pass = document.getElementById('auth-signup-password').value;
@@ -3005,10 +2948,9 @@ class ZenithApp {
       if (res.success) {
         this.updateUserHeader();
         this.switchView('overview');
-        this.showToast(`Account created for ${res.user.name}!`, 'success');
         dialog.close();
       } else {
-        this.showToast(res.message, 'error');
+        setInlineFeedback('#auth-signup-feedback', res.message, 'error');
       }
     });
 
@@ -3018,16 +2960,67 @@ class ZenithApp {
       if (res.success) {
         this.updateUserHeader();
         this.switchView(this.currentView);
-        this.showToast(`Loaded demo session for Alex Chen!`, 'success');
         dialog.close();
       }
     });
 
-    // Forgot Password simulation
+    // Open inline Forgot Password form (replaces fake prompt/toast)
     dialog.querySelector('#btn-forgot-password')?.addEventListener('click', () => {
-      const email = prompt('Enter your registered email address for password reset instructions:');
-      if (email) {
-        this.showToast(`Reset link simulated for ${email}. (Demo password is "demo123")`, 'info');
+      setInlineFeedback('#auth-forgot-feedback', '');
+      const loginEmail = document.getElementById('auth-login-email')?.value || '';
+      const forgotEmail = document.getElementById('auth-forgot-email');
+      if (forgotEmail && loginEmail && !forgotEmail.value) forgotEmail.value = loginEmail;
+      if (forgotForm) forgotForm.style.display = 'block';
+    });
+
+    dialog.querySelector('#btn-forgot-cancel')?.addEventListener('click', () => {
+      setInlineFeedback('#auth-forgot-feedback', '');
+      if (forgotForm) forgotForm.style.display = 'none';
+    });
+
+    // Real backend password-reset request (no simulated success)
+    forgotForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById('auth-forgot-email');
+      const submitBtn = dialog.querySelector('#btn-forgot-submit');
+      const email = (emailInput?.value || '').trim().toLowerCase();
+
+      if (!email) {
+        setInlineFeedback('#auth-forgot-feedback', 'Please enter a valid email address.', 'error');
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      setInlineFeedback('#auth-forgot-feedback', 'Sending request...', 'info');
+
+      try {
+        const resp = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok) {
+          setInlineFeedback(
+            '#auth-forgot-feedback',
+            data.message || 'If an account exists for that email, a reset link has been sent.',
+            'success'
+          );
+        } else {
+          setInlineFeedback(
+            '#auth-forgot-feedback',
+            data.error || data.message || 'Password reset email service is unavailable.',
+            'error'
+          );
+        }
+      } catch {
+        setInlineFeedback(
+          '#auth-forgot-feedback',
+          'Could not reach the password reset server. Start the backend with SMTP configured.',
+          'error'
+        );
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 
@@ -3039,7 +3032,6 @@ class ZenithApp {
       });
       proDialog.querySelector('#btn-pro-checkout')?.addEventListener('click', () => {
         proDialog.close();
-        this.showToast('Stripe checkout staged. Configure STRIPE_SECRET_KEY in .env to enable billing.', 'info');
       });
     }
   }
@@ -3246,7 +3238,6 @@ class ZenithApp {
           if (currentPhaseIndex === 0) {
             this.breathState.cycles++;
             if (cycleBadge) cycleBadge.textContent = `Cycles Completed: ${this.breathState.cycles}`;
-            sound.playChime();
           }
           const curr = phases[currentPhaseIndex];
           secLeft = curr.duration;
@@ -3383,39 +3374,6 @@ class ZenithApp {
     if (window.lucide) window.lucide.createIcons();
   }
 
-  // --- Toast Notification System ---
-  // --- Freemium Pro Gate ---
-  openProGateModal(featureName = 'This feature') {
-    const dialog = document.getElementById('pro-gate-dialog');
-    if (!dialog) return;
-    const featureEl = dialog.querySelector('#pro-gate-feature-name');
-    if (featureEl) featureEl.textContent = featureName;
-    dialog.showModal();
-  }
-
-    showToast(message, type = 'info') {
-    const container = document.getElementById('toast-container');
-    if (!container) return;
-
-    const toast = document.createElement('div');
-    toast.className = `toast-message toast-${type}`;
-    const icons = { success: '✓', error: '!', info: 'i' };
-    toast.innerHTML = `
-      <span class="toast-icon">${icons[type] || '•'}</span>
-      <span class="toast-text">${message}</span>
-    `;
-
-    container.appendChild(toast);
-
-    setTimeout(() => {
-      toast.classList.add('toast-show');
-    }, 10);
-
-    setTimeout(() => {
-      toast.classList.remove('toast-show');
-      setTimeout(() => toast.remove(), 300);
-    }, 3800);
-  }
 }
 
 // Instantiate and attach globally

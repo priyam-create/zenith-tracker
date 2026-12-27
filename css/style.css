@@ -4,20 +4,21 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
-/* --- Root Design Tokens (Linear / Vercel Minimalist Standard) --- */
-:root {
+/* --- Root Design Tokens (Dark Default & Light Only) --- */
+:root,
+[data-theme="dark"] {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Outfit', var(--font-sans);
 
-  /* Deep Neutral Palette (Nordic Sage Standard) */
-  --bg-app: #09090b;
-  --bg-sidebar: #0d0e11;
-  --bg-card: #121316;
-  --bg-card-hover: #17181c;
-  --bg-glass: #121316;
-  --bg-input: #121215;
-  --border-color: rgba(255, 255, 255, 0.12);
-  --border-subtle: rgba(255, 255, 255, 0.06);
+  /* True Black / Deep Matte Dark */
+  --bg-app: #000000;
+  --bg-sidebar: #0a0a0a;
+  --bg-card: #111111;
+  --bg-card-hover: #171717;
+  --bg-glass: #111111;
+  --bg-input: #0a0a0a;
+  --border-color: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: #10b981;
 
   --text-primary: #f4f4f5;
@@ -29,15 +30,15 @@
   --accent-secondary: #3b82f6;
 
   --emerald: #10b981;
-  --emerald-bg: rgba(16, 185, 129, 0.08);
+  --emerald-bg: rgba(16, 185, 129, 0.1);
   --blue: #3b82f6;
-  --blue-bg: rgba(59, 130, 246, 0.08);
+  --blue-bg: rgba(59, 130, 246, 0.1);
   --amber: #f59e0b;
-  --amber-bg: rgba(245, 158, 11, 0.08);
+  --amber-bg: rgba(245, 158, 11, 0.1);
   --rose: #f43f5e;
-  --rose-bg: rgba(244, 63, 94, 0.08);
+  --rose-bg: rgba(244, 63, 94, 0.1);
   --purple: #8b5cf6;
-  --purple-bg: rgba(139, 92, 246, 0.08);
+  --purple-bg: rgba(139, 92, 246, 0.1);
 
   /* Nutrition Macros Colors */
   --macro-protein: #f43f5e;
@@ -52,52 +53,28 @@
   --radius-full: 9999px;
 
   --shadow-sm: none;
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.7);
   --shadow-glow: none;
 
   --transition-fast: 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   --transition-normal: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* --- Theme: Obsidian Ember --- */
-[data-theme="obsidian"] {
-  --bg-app: #050507;
-  --bg-sidebar: #0a0a0d;
-  --bg-card: #0f1014;
-  --bg-card-hover: #15161c;
-  --bg-glass: #0f1014;
-  --bg-input: #111216;
-  --border-color: rgba(255, 255, 255, 0.12);
-  --border-subtle: rgba(255, 255, 255, 0.05);
-  --border-focus: #f59e0b;
-
-  --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #52525b;
-
-  --accent-primary: #f59e0b;
-  --accent-glow: none;
-  --accent-secondary: #f43f5e;
-
-  --emerald: #10b981;
-  --emerald-bg: rgba(16, 185, 129, 0.08);
-}
-
-/* --- Theme: Ethereal Porcelain (Light) --- */
+/* --- Theme: Light --- */
 [data-theme="light"] {
-  --bg-app: #fafafa;
+  --bg-app: #f5f5f5;
   --bg-sidebar: #ffffff;
   --bg-card: #ffffff;
   --bg-card-hover: #f4f4f5;
   --bg-glass: #ffffff;
   --bg-input: #f4f4f5;
-  --border-color: rgba(0, 0, 0, 0.12);
-  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-color: rgba(0, 0, 0, 0.14);
+  --border-subtle: rgba(0, 0, 0, 0.08);
   --border-focus: #059669;
 
   --text-primary: #09090b;
-  --text-secondary: #52525b;
+  --text-secondary: #3f3f46;
   --text-muted: #71717a;
 
   --accent-primary: #059669;
@@ -116,27 +93,6 @@
   --shadow-sm: none;
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.1);
-}
-
-/* --- Theme: Oceanic Calm --- */
-[data-theme="ocean"] {
-  --bg-app: #06090e;
-  --bg-sidebar: #090e15;
-  --bg-card: #0e141e;
-  --bg-card-hover: #131b28;
-  --bg-glass: #0e141e;
-  --bg-input: #101722;
-  --border-color: rgba(59, 130, 246, 0.15);
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-focus: #3b82f6;
-
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-
-  --accent-primary: #3b82f6;
-  --accent-glow: none;
-  --accent-secondary: #8b5cf6;
 }
 
 /* ==========================================================================
@@ -1611,57 +1567,6 @@ button {
   margin-top: 4px;
 }
 
-.theme-options-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 14px;
-}
-
-.theme-select-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 16px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-card);
-  border: 1.5px solid var(--border-subtle);
-  transition: all var(--transition-fast);
-  text-align: left;
-}
-
-.theme-select-card:hover {
-  border-color: var(--border-color);
-}
-
-.theme-select-card.active {
-  border-color: var(--accent-primary);
-  background: var(--bg-card-hover);
-  box-shadow: 0 0 16px var(--accent-glow);
-}
-
-.theme-preview {
-  width: 100%;
-  height: 48px;
-  border-radius: var(--radius-xs);
-  margin-bottom: 10px;
-}
-
-.sage-preview { background: linear-gradient(135deg, #0e1315, #34d399); }
-.obsidian-preview { background: linear-gradient(135deg, #090a0f, #f59e0b); }
-.light-preview { background: linear-gradient(135deg, #ffffff, #059669); border: 1px solid #ccc; }
-.ocean-preview { background: linear-gradient(135deg, #08101e, #38bdf8); }
-
-.theme-name {
-  font-weight: 700;
-  font-size: 0.92rem;
-}
-
-.theme-desc {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
 .settings-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -2214,49 +2119,6 @@ dialog::backdrop {
 .btn-icon-subtle:hover {
   color: var(--rose);
 }
-
-/* ==========================================================================
-   Toast Notification System
-   ========================================================================== */
-#toast-container {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  z-index: 100;
-  pointer-events: none;
-}
-
-.toast-message {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-md);
-  font-size: 0.85rem;
-  font-weight: 500;
-  opacity: 0;
-  transform: translateY(12px);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: auto;
-  max-width: 360px;
-}
-
-.toast-message.toast-show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.toast-success { border-color: var(--emerald); }
-.toast-success .toast-icon { color: var(--emerald); font-weight: 800; }
-.toast-error { border-color: var(--rose); }
-.toast-error .toast-icon { color: var(--rose); font-weight: 800; }
 
 /* ==========================================================================
    Micro Confetti Particle Effects
@@ -3017,4 +2879,81 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* ==========================================================================
+   Icon-Only Theme Toggle, Inline Feedback & Scheduled Habit States
+   ========================================================================== */
+.btn-theme-toggle {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-theme-toggle [data-lucide] {
+  width: 17px;
+  height: 17px;
+}
+
+.inline-feedback {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
+.inline-feedback:empty {
+  display: none;
+}
+
+.inline-feedback.is-error {
+  color: var(--rose);
+}
+
+.inline-feedback.is-success {
+  color: var(--emerald);
+}
+
+.inline-feedback.is-info {
+  color: var(--text-secondary);
+}
+
+/* Scheduled / Future Habit & Locked Day Cells */
+.habit-row.row-scheduled,
+.dash-habit-item.item-scheduled {
+  opacity: 0.78;
+}
+
+.habit-badge.badge-scheduled {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.streak-badge.streak-scheduled {
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 10px;
+}
+
+.streak-badge.streak-scheduled .streak-num {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.day-dot-btn.dot-locked {
+  opacity: 0.25;
+  cursor: not-allowed;
+  pointer-events: none;
+  border-style: dashed;
+}
+
+.habit-quick-check-btn.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
 }

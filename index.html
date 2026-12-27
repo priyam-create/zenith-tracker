@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="sage">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -16,9 +16,6 @@
 
   <!-- Particle / Confetti Canvas Container -->
   <div id="confetti-canvas-container" aria-hidden="true"></div>
-
-  <!-- Toast Notifications Root -->
-  <div id="toast-container" role="region" aria-live="polite" aria-label="Notifications"></div>
 
   <!-- Application Layout Shell -->
   <div id="app-shell">
@@ -106,9 +103,8 @@
         </div>
 
         <div class="header-right">
-          <button class="btn-header-action" id="btn-toggle-theme" title="Cycle color themes (Sage, Obsidian, Light, Ocean)">
-            <i data-lucide="palette"></i>
-            <span class="hide-mobile">Theme</span>
+          <button class="btn-header-action btn-theme-toggle" id="btn-toggle-theme" aria-label="Switch to light mode" title="Switch to light mode">
+            <i data-lucide="sun"></i>
           </button>
 
           <button class="btn-header-action" id="btn-header-account" onclick="window.zenith.openAuthModal()">
@@ -258,6 +254,11 @@
             <option value="4x / week">4x / week</option>
             <option value="Weekends">Weekends only</option>
           </select>
+        </div>
+
+        <div class="form-group">
+          <label for="habit-input-start-date">Start Date</label>
+          <input type="date" id="habit-input-start-date" class="form-input" required>
         </div>
 
         <div class="form-group" id="habit-check-today-wrap">
@@ -426,6 +427,7 @@
             <label for="auth-login-password">Password</label>
             <input type="password" id="auth-login-password" required placeholder="••••••••" class="form-input-sm">
           </div>
+          <div id="auth-login-feedback" class="inline-feedback" role="alert" aria-live="polite"></div>
           <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%;">Sign In</button>
           <button type="button" id="btn-forgot-password" class="btn-subtle" style="font-size: 0.74rem; width: 100%; margin-top: 6px;">Forgot password?</button>
         </form>
@@ -445,9 +447,27 @@
             <label for="auth-signup-password">Password</label>
             <input type="password" id="auth-signup-password" required placeholder="Create password" class="form-input-sm">
           </div>
+          <div id="auth-signup-feedback" class="inline-feedback" role="alert" aria-live="polite"></div>
           <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Sign Up</button>
         </form>
       </div>
+
+      <!-- Password Reset Request Form (calls POST /api/auth/forgot-password) -->
+      <form id="auth-forgot-form" class="auth-forgot-panel" style="display: none; border-top: 1px solid var(--border-subtle); padding-top: 18px; margin-top: 18px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+          <h4 style="font-size: 0.95rem; font-weight: 600;">Reset Password</h4>
+          <button type="button" id="btn-forgot-cancel" class="btn-subtle" style="font-size: 0.74rem;">Back</button>
+        </div>
+        <p style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px;">
+          Enter your account email. A reset link is sent via the backend mail service (<code>POST /api/auth/forgot-password</code>).
+        </p>
+        <div class="form-group">
+          <label for="auth-forgot-email">Account Email</label>
+          <input type="email" id="auth-forgot-email" required placeholder="you@domain.com" class="form-input-sm">
+        </div>
+        <div id="auth-forgot-feedback" class="inline-feedback" role="alert" aria-live="polite"></div>
+        <button type="submit" class="btn btn-primary btn-sm" id="btn-forgot-submit" style="width: 100%;">Send Reset Link</button>
+      </form>
     </div>
   </dialog>
 
