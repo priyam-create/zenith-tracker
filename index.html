@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="description" content="Zenith is your personal space for habits, focus, nutrition, and everyday planning.">
   <meta name="theme-color" content="#09090b">
-  <title>Zenith • Your daily rhythm</title>
+  <title>Zenith • Your daily rhythm by Priyam</title>
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="style.css">
@@ -56,23 +56,8 @@
           <span>Nutrition</span>
         </button>
 
-        <button class="nav-link" data-view="academics" id="nav-academics">
-          <span class="nav-icon"><i data-lucide="graduation-cap"></i></span>
-          <span>Academic Hub</span>
-        </button>
-
         <!-- Group: Work & Mind -->
         <div class="nav-group-title">Work & Mind</div>
-
-        <button class="nav-link" data-view="brain-dump" id="nav-brain-dump">
-          <span class="nav-icon"><i data-lucide="brain"></i></span>
-          <span>Brain Dump</span>
-        </button>
-
-        <button class="nav-link" data-view="focus-timer" id="nav-focus-timer">
-          <span class="nav-icon"><i data-lucide="timer"></i></span>
-          <span>Focus Timer</span>
-        </button>
 
         <button class="nav-link" data-view="eisenhower" id="nav-eisenhower">
           <span class="nav-icon"><i data-lucide="grid"></i></span>
@@ -103,7 +88,7 @@
           <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80" alt="Avatar" class="user-avatar-img" id="header-user-avatar" width="36" height="36">
           <div class="user-info">
             <span class="user-display-name" id="header-user-name">Alex Chen</span>
-            <span class="user-role-lbl" id="header-user-role">CS & Bioengineering</span>
+            <span class="user-role-lbl" id="header-user-role">Personal Productivity</span>
           </div>
         </div>
       </div>
@@ -168,37 +153,22 @@
           <div id="nutrition-view-content"></div>
         </section>
 
-        <!-- 4. Academic Dashboard View -->
-        <section id="view-academics" class="app-view">
-          <div id="academics-view-content"></div>
-        </section>
-
-        <!-- 5. Settings View -->
+        <!-- 4. Settings View -->
         <section id="view-settings" class="app-view">
           <div id="settings-view-content"></div>
         </section>
 
-        <!-- 6. Brain Dump (Scratchpad) View -->
-        <section id="view-brain-dump" class="app-view">
-          <div id="brain-dump-view-content"></div>
-        </section>
-
-        <!-- 7. Focus Timer View -->
-        <section id="view-focus-timer" class="app-view">
-          <div id="focus-timer-view-content"></div>
-        </section>
-
-        <!-- 8. Eisenhower Matrix View -->
+        <!-- 5. Eisenhower Matrix View -->
         <section id="view-eisenhower" class="app-view">
           <div id="eisenhower-view-content"></div>
         </section>
 
-        <!-- 9. Breathwork Pacer View -->
+        <!-- 6. Breathwork Pacer View -->
         <section id="view-breathwork" class="app-view">
           <div id="breathwork-view-content"></div>
         </section>
 
-        <!-- 10. Universal Converter View -->
+        <!-- 7. Universal Converter View -->
         <section id="view-converter" class="app-view">
           <div id="converter-view-content"></div>
         </section>
@@ -221,11 +191,6 @@
       <button class="mobile-nav-btn" data-view="nutrition">
         <span class="m-icon"><i data-lucide="apple"></i></span>
         <span>Food</span>
-      </button>
-
-      <button class="mobile-nav-btn" data-view="focus-timer">
-        <span class="m-icon"><i data-lucide="timer"></i></span>
-        <span>Timer</span>
       </button>
 
       <button class="mobile-nav-btn" data-view="settings">
@@ -259,7 +224,7 @@
             <option value="Mind & Body">Mind & Body</option>
             <option value="Productivity">Productivity</option>
             <option value="Fitness">Fitness</option>
-            <option value="Academics">Academics</option>
+            <option value="Learning">Learning</option>
             <option value="Mindfulness">Mindfulness</option>
           </select>
         </div>
@@ -426,263 +391,7 @@
     </div>
   </dialog>
 
-  <!-- 3. Course Modal -->
-  <dialog id="course-dialog" aria-labelledby="course-modal-title">
-    <div class="dialog-header">
-      <h3 id="course-modal-title">Academic Course</h3>
-      <button class="btn-icon btn-close-dialog" aria-label="Close dialog">✕</button>
-    </div>
-    <div class="dialog-body">
-      <form id="course-form" class="photo-confirm-grid">
-        <div class="form-group">
-          <label for="course-input-code">Course Code</label>
-          <input type="text" id="course-input-code" required placeholder="e.g. CS 450" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="course-input-name">Course Title</label>
-          <input type="text" id="course-input-name" required placeholder="e.g. Operating Systems Architecture" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="course-input-prof">Instructor</label>
-          <input type="text" id="course-input-prof" placeholder="Dr. Alan Turing" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="course-input-credits">Credits</label>
-          <input type="number" id="course-input-credits" value="4" min="1" max="12" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="course-input-grade">Current Grade</label>
-          <select id="course-input-grade" class="form-select">
-            <option value="A+">A+ (4.0)</option>
-            <option value="A" selected>A (4.0)</option>
-            <option value="A-">A- (3.7)</option>
-            <option value="B+">B+ (3.3)</option>
-            <option value="B">B (3.0)</option>
-            <option value="B-">B- (2.7)</option>
-            <option value="C+">C+ (2.3)</option>
-            <option value="C">C (2.0)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="course-input-pct">Percentage (%)</label>
-          <input type="number" id="course-input-pct" value="94.0" step="0.1" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="course-input-color">Color Accent</label>
-          <select id="course-input-color" class="form-select">
-            <option value="#10b981">Emerald (#10b981)</option>
-            <option value="#3b82f6">Blue (#3b82f6)</option>
-            <option value="#8b5cf6">Purple (#8b5cf6)</option>
-            <option value="#f43f5e">Rose (#f43f5e)</option>
-            <option value="#f59e0b">Amber (#f59e0b)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="course-input-schedule">Lecture Times</label>
-          <input type="text" id="course-input-schedule" placeholder="Tue, Thu 10:00 - 11:30 AM" class="form-input">
-        </div>
-
-        <div class="form-group" style="grid-column: 1 / -1;">
-          <label for="course-input-loc">Location</label>
-          <input type="text" id="course-input-loc" placeholder="Science Quad 214" class="form-input">
-        </div>
-
-        <div class="form-actions-full">
-          <button type="submit" class="btn btn-primary btn-sm">Save Course</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <!-- 4. Deadline Modal -->
-  <dialog id="deadline-dialog" aria-labelledby="deadline-modal-title">
-    <div class="dialog-header">
-      <h3 id="deadline-modal-title">New Academic Milestone</h3>
-      <button class="btn-icon btn-close-dialog" aria-label="Close dialog">✕</button>
-    </div>
-    <div class="dialog-body">
-      <form id="deadline-form">
-        <div class="form-group">
-          <label for="deadline-course-select">Associated Course</label>
-          <select id="deadline-course-select" class="form-select"></select>
-        </div>
-
-        <div class="form-group">
-          <label for="deadline-title">Title & Topic</label>
-          <input type="text" id="deadline-title" required placeholder="e.g. Midterm Examination" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="deadline-due-date">Due Date</label>
-          <input type="date" id="deadline-due-date" required class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="deadline-type">Category</label>
-          <select id="deadline-type" class="form-select">
-            <option value="Assignment">Assignment</option>
-            <option value="Project">Project Milestone</option>
-            <option value="Exam">Exam / Quiz</option>
-            <option value="Paper">Research Paper</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="deadline-priority">Priority</label>
-          <select id="deadline-priority" class="form-select">
-            <option value="High">High</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="Low">Low</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="deadline-weight">Weight</label>
-          <input type="text" id="deadline-weight" placeholder="e.g. 15% of final grade" value="15%" class="form-input">
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
-          <button type="button" class="btn btn-secondary btn-close-dialog">Cancel</button>
-          <button type="submit" class="btn btn-primary">Schedule Milestone</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <!-- 5. Due / Campus Payment Modal -->
-  <dialog id="due-dialog" aria-labelledby="due-modal-title">
-    <div class="dialog-header">
-      <h3 id="due-modal-title">Record Campus Fee / Due</h3>
-      <button class="btn-icon btn-close-dialog" aria-label="Close dialog">✕</button>
-    </div>
-    <div class="dialog-body">
-      <form id="due-form" class="photo-confirm-grid">
-        <div class="form-group" style="grid-column: 1 / -1;">
-          <label for="due-input-title">Title</label>
-          <input type="text" id="due-input-title" required placeholder="e.g. Semester Tuition Balance" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="due-input-category">Category</label>
-          <select id="due-input-category" class="form-select">
-            <option value="Tuition">Tuition</option>
-            <option value="Lab Deposit">Lab Deposit</option>
-            <option value="Union & Guilds">Student Union</option>
-            <option value="Textbooks">Textbooks</option>
-            <option value="Housing">Housing</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="due-input-amount">Amount</label>
-          <input type="number" id="due-input-amount" required step="0.01" min="0" placeholder="150.00" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="due-input-currency">Currency</label>
-          <input type="text" id="due-input-currency" value="$" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="due-input-date">Due Date</label>
-          <input type="date" id="due-input-date" required class="form-input">
-        </div>
-
-        <div class="form-group" style="grid-column: 1 / -1;">
-          <label for="due-input-inst">Institution / Office</label>
-          <input type="text" id="due-input-inst" placeholder="e.g. University Bursar Office" class="form-input">
-        </div>
-
-        <div class="form-group" style="grid-column: 1 / -1;">
-          <label for="due-input-notes">Invoice Notes</label>
-          <input type="text" id="due-input-notes" placeholder="Invoice # or reference" class="form-input">
-        </div>
-
-        <div class="form-actions-full">
-          <button type="submit" class="btn btn-primary btn-sm">Record Fee</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <!-- 6. Note Create Modal -->
-  <dialog id="note-dialog" aria-labelledby="note-modal-title">
-    <div class="dialog-header">
-      <h3 id="note-modal-title">Save Note or Document</h3>
-      <button class="btn-icon btn-close-dialog" aria-label="Close dialog">✕</button>
-    </div>
-    <div class="dialog-body">
-      <form id="note-form">
-        <div class="form-group">
-          <label for="note-title">Document Title</label>
-          <input type="text" id="note-title" required placeholder="e.g. Dynamic Programming Recurrence Relations" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="note-course-select">Course</label>
-          <select id="note-course-select" class="form-select"></select>
-        </div>
-
-        <div class="form-group">
-          <label for="note-folder-select">Classification</label>
-          <select id="note-folder-select" class="form-select">
-            <option value="Lecture Notes">Lecture Notes</option>
-            <option value="Study Guides">Study Guides</option>
-            <option value="Cheatsheets">Cheatsheets</option>
-            <option value="Research">Research & Papers</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="note-tags">Tags</label>
-          <input type="text" id="note-tags" placeholder="Algorithms, Recursion, Midterm" class="form-input">
-        </div>
-
-        <div class="form-group">
-          <label for="note-content">Summary & Key Concepts</label>
-          <textarea id="note-content" rows="6" placeholder="Enter key formulas, theorems, and bullet insights..." class="form-textarea"></textarea>
-        </div>
-
-        <div class="form-group">
-          <label for="note-attachment-file">Upload Attachment</label>
-          <input type="file" id="note-attachment-file" accept=".pdf, image/*" class="form-input">
-          <small style="color: var(--text-muted); font-size: 0.72rem; margin-top: 4px;">Supports PDF lecture slides and diagrams.</small>
-        </div>
-
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
-          <button type="button" class="btn btn-secondary btn-close-dialog">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Document</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
-
-  <!-- 7. Note Reader Preview Dialog -->
-  <dialog id="note-preview-dialog" aria-labelledby="preview-note-title" style="max-width: 720px;">
-    <div class="dialog-header">
-      <h3 id="preview-note-title">Document Reader</h3>
-      <button class="btn-icon btn-close-dialog" aria-label="Close dialog">✕</button>
-    </div>
-    <div class="dialog-body">
-      <div class="note-preview-meta">
-        <span id="preview-note-course" class="course-mini-tag">CS 341</span>
-        <span id="preview-note-folder">Folder</span>
-        <span id="preview-note-date">Date</span>
-      </div>
-
-      <div id="preview-note-body" class="preview-body-prose"></div>
-      <div id="preview-note-attachment" style="display: none;"></div>
-    </div>
-  </dialog>
-
-  <!-- 8. User Authentication & Profile Dialog -->
+  <!-- 3. User Authentication & Profile Dialog -->
   <dialog id="auth-dialog" aria-labelledby="auth-modal-title">
     <div class="dialog-header">
       <h3 id="auth-modal-title">Account & Profiles</h3>
@@ -692,7 +401,7 @@
       <!-- 1-Click Instant Demo Button -->
       <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 20px; text-align: center;">
         <h4 style="font-size: 0.95rem; margin-bottom: 4px; font-weight: 600;">Showcase Demo Account</h4>
-        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">Experience Zenith OS with pre-populated daily habits, nutrition records, courses, and dues.</p>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">Experience Zenith OS with pre-populated daily habits, nutrition records, and hydration tracking.</p>
         <button class="btn btn-primary btn-sm" id="btn-auth-demo-instant">
           Load Demo Account (Alex Chen)
         </button>
